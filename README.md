@@ -6,7 +6,13 @@ FriendAIX 是一个安全配置 Claude Code、Codex CLI 和 OpenCode 的交互�
 npx friendaix@latest
 ```
 
-当前稳定版本为 `0.3.0`。[`friendaix`](https://www.npmjs.com/package/friendaix)、[`friendaix-core`](https://www.npmjs.com/package/friendaix-core) 与 [GitHub Release](https://github.com/YouRen1320/friendaix/releases/tag/v0.3.0) 的版本一致，npm `latest` 均指向 `0.3.0`。
+[CLI 安装包](https://www.npmjs.com/package/friendaix) · [核心库](https://www.npmjs.com/package/friendaix-core) · [最新发布](https://github.com/YouRen1320/friendaix/releases/latest) · [变更记录](./CHANGELOG.md)
+
+## 预览后，编辑器又改了配置怎么办？
+
+如果预览和确认之间发生了修改，[事务执行器](./packages/configurator-core/src/transaction.ts)会比对文件快照，发现计划过期就停止写入。一次更新涉及多个文件时，每个文件单独原子替换。中途失败时，只回滚这次已经写过的文件。进程中断后的恢复流程见[架构说明](./docs/architecture.md)。
+
+在仓库根目录运行 `npm ci`，再运行 `npm test --workspace=friendaix-core -- transaction.test.ts`。[事务测试](./packages/configurator-core/test/transaction.test.ts)在临时目录模拟过期计划和写入中断，检查用户后来保存的内容能否保留。
 
 ## 为什么有两个包
 
@@ -65,7 +71,7 @@ FriendAIX 自己只保存非敏感状态到 `~/.friendaix/state.json`。API Key 
 
 在 POSIX 系统上，含密钥的配置文件、state 和备份使用 `0600`，FriendAIX 状态及备份目录使用 `0700`。Windows 上 Node.js 的 `chmod` 不能表达完整 NTFS ACL，文件会继承当前用户目录的访问控制。
 
-为避免原子替换破坏 dotfiles 管理关系，0.3.0 只修改普通文件；如果受管配置路径是符号链接或其他特殊文件，FriendAIX 会拒绝写入并保留原状。请直接配置链接指向的真实文件，或在运行前改回普通文件。
+为避免原子替换破坏 dotfiles 管理关系，FriendAIX 只修改普通文件；如果受管配置路径是符号链接或其他特殊文件，FriendAIX 会拒绝写入并保留原状。请直接配置链接指向的真实文件，或在运行前改回普通文件。
 
 ## 安全和数据流
 
