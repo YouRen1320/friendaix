@@ -1,0 +1,23 @@
+name: 验证 Node.js 兼容性
+description: 安装锁定依赖并检查类型、测试、构建、包内容和实际安装
+inputs:
+  node-version:
+    description: Node.js 版本
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+    - name: 检查源码和安装包
+      shell: bash
+      run: |
+        npm ci
+        npm run check
+        npm test
+        npm run build
+        npm run pack:check
+        npm run smoke
+        npm audit --omit=dev --audit-level=high
