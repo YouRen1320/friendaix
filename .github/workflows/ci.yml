@@ -14,22 +14,37 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         node: [20.19, 22, 24]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+      - uses: ./.github/actions/verify-node
         with:
           node-version: ${{ matrix.node }}
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm test
-      - run: npm run build
-      - run: npm run pack:check
-      - run: npm run smoke
-      - run: npm audit --omit=dev --audit-level=high
+
+  macos:
+    name: 验证（macOS 15 ARM / Node.js 20.19、22、24）
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        id: checkout
+      # 共享一台 ARM 运行器。某个版本失败时，仍检查其余版本并保留失败结果。
+      - name: Node.js 20.19
+        uses: ./.github/actions/verify-node
+        with:
+          node-version: '20.19'
+      - name: Node.js 22
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        uses: ./.github/actions/verify-node
+        with:
+          node-version: '22'
+      - name: Node.js 24
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        uses: ./.github/actions/verify-node
+        with:
+          node-version: '24'
 
   runtime-minimum:
     name: 最低运行版本（Node.js 20.12）
